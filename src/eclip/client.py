@@ -21,10 +21,6 @@ from .pake import PakeKeys, PakeSession, Role
 from .wordlist import generate_code, parse_code
 
 DEFAULT_RELAY_URL = "ws://127.0.0.1:8765"
-_LOCAL_RELAY_HOSTS = frozenset({"localhost", "127.0.0.1", "::1"})
-
-
-DEFAULT_RELAY_URL = "ws://127.0.0.1:8765"
 _ROOM_WAIT_SECONDS = 300
 _COUNTDOWN_INTERVAL = 1
 _NONCE_BYTES = 12
