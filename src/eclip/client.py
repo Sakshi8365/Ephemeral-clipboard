@@ -7,7 +7,9 @@ import base64
 import binascii
 import json
 import math
+import sys
 from typing import Any, NoReturn
+from urllib.parse import urlparse
 
 import pyperclip
 import websockets
@@ -19,6 +21,18 @@ from .pake import PakeKeys, PakeSession, Role
 from .wordlist import generate_code, parse_code
 
 DEFAULT_RELAY_URL = "ws://127.0.0.1:8765"
+_LOCAL_RELAY_HOSTS = frozenset({"localhost", "127.0.0.1", "::1"})
+
+
+def warn_if_insecure_relay(relay_url: str) -> None:
+    """Warn on stderr when connecting to a non-local relay over unencrypted ws://."""
+    parsed = urlparse(relay_url)
+    host = (parsed.hostname or "").lower()
+    if parsed.scheme == "ws" and host not in _LOCAL_RELAY_HOSTS:
+        print(
+            f"Warning: relay URL '{relay_url}' uses unencrypted ws:// instead of wss://.",
+            file=sys.stderr,
+        )
 _ROOM_WAIT_SECONDS = 300
 _COUNTDOWN_INTERVAL = 1
 _NONCE_BYTES = 12
@@ -191,6 +205,7 @@ async def send_clipboard(relay_url: str = DEFAULT_RELAY_URL) -> None:
         )
 
     try:
+        warn_if_insecure_relay(relay_url)
         async with websockets.connect(relay_url, max_size=protocol.MAX_MESSAGE) as websocket:
             await _send_action(
                 websocket,
